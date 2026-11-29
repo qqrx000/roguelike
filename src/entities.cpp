@@ -10,8 +10,8 @@ size_t Player::getArmor() const {
   return armor_;
 }
 
-size_t Player::getPlayerX() const { return player_position_x_; }
-size_t Player::getPlayerY() const { return player_position_y_; }
+int Player::getPlayerX() const { return player_position_x_; }
+int Player::getPlayerY() const { return player_position_y_; }
 
 void Player::setPlayerX(const size_t x)
 {

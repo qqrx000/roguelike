@@ -2,10 +2,12 @@
 #include <stddef.h>
 
 #include "entities.h"
+#include "map.h"
 
 class World
 {
 public:
+    Map map;
     World();
     ~World() = default;
     explicit World(size_t width, size_t height);
@@ -20,6 +22,4 @@ public:
     [[nodiscard]] size_t getHeight() const;
 private:
     Player player_;
-    size_t size_x_;
-    size_t size_y_;
 };

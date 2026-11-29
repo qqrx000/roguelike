@@ -1,0 +1,25 @@
+#pragma once
+#include <vector>
+#include <cstddef>
+
+class Map
+{
+    public:
+        Map(size_t width, size_t height);
+        ~Map() = default;
+        [[nodiscard]] bool isInBounds(size_t x, size_t y) const;
+
+        enum class CellType
+        {
+            floor,
+            wall,
+            spike,
+            water,
+            lava
+        };
+    [[nodiscard]] CellType getCell(size_t x, size_t y) const;
+private:
+    size_t mapWidth_;
+    size_t mapHeight_;
+    std::vector<std::vector<CellType>> map_;
+};
