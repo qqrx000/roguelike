@@ -18,6 +18,8 @@ class Map
             lava
         };
     [[nodiscard]] CellType getCell(size_t x, size_t y) const;
+    bool setCell(size_t x, size_t y, CellType cellType);
+    bool isWalkable(size_t x, size_t y) const;
 private:
     size_t mapWidth_;
     size_t mapHeight_;
