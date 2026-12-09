@@ -11,6 +11,9 @@ add_executable(rogalic
         src/world.cpp
         src/entities.cpp
         src/input.cpp
+        src/map.cpp
+        src/map_generator.cpp
+        src/systems.cpp
       )
 
 target_link_libraries(rogalic

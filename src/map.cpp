@@ -1,4 +1,4 @@
-#include "map.h"
+#include "../includes/map.h"
 
 #include <stdexcept>
 
@@ -11,14 +11,11 @@ Map::Map(const size_t width, const size_t height) : mapWidth_(width), mapHeight_
     map_.assign(height, std::vector(width, CellType::floor));
 }
 
-bool Map::isInBounds(const size_t x, const size_t y) const
-{
-    return x < mapWidth_ && y < mapHeight_;
-}
+bool Map::isInBounds(const size_t x, const size_t y) const { return x < mapWidth_ && y < mapHeight_; }
 
 [[nodiscard]] Map::CellType Map::getCell(const size_t x, const size_t y) const
 {
-    if (isInBounds(x,y))
+    if (isInBounds(x, y))
     {
         return map_[y][x];
     }
@@ -47,3 +44,6 @@ bool Map::isWalkable(const size_t x, const size_t y) const
     }
     return false;
 }
+
+size_t Map::getWidth() const { return mapWidth_; }
+size_t Map::getHeight() const { return mapHeight_; }

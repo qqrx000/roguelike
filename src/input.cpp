@@ -1,4 +1,4 @@
-#include "input.h"
+#include "../includes/input.h"
 
 Input::Action Input::getAction(const ftxui::Event& e)
 {
@@ -14,5 +14,7 @@ Input::Action Input::getAction(const ftxui::Event& e)
         return Action::MoveRight;
     if (e == ftxui::Event::Escape)
         return Action::Pause;
+    if (e == ftxui::Event::Character('k'))
+        return Action::Attack; 
     return Action::Unknown;
 }

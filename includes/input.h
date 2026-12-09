@@ -12,6 +12,7 @@ public:
         MoveRight,
         Exit,
         Pause,
+        Attack,
         Unknown
     };
     static Action getAction(const ftxui::Event& e);

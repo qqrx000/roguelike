@@ -15,11 +15,14 @@ class Map
             wall,
             spike,
             water,
-            lava
+            lava,
+            portal
         };
     [[nodiscard]] CellType getCell(size_t x, size_t y) const;
     bool setCell(size_t x, size_t y, CellType cellType);
-    bool isWalkable(size_t x, size_t y) const;
+    [[nodiscard]] bool isWalkable(size_t x, size_t y) const;
+    [[nodiscard]] size_t getWidth() const;
+    [[nodiscard]] size_t getHeight() const;
 private:
     size_t mapWidth_;
     size_t mapHeight_;
