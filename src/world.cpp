@@ -1,75 +1,74 @@
 #include "../includes/world.h"
 
 #include <cstdlib>
-#include <ctime>
 #include <utility>
+#include "../includes/level_generator.h"
 #include "../includes/map_generator.h"
 #include "../includes/systems.h"
 
-World::World() : World(MapGenerator::generateMap(180, 60)) {}
+World::World() : World(LevelGenerator::generateLvl(180, 60, 1, 1, 1)) {}
 
-World::World(const size_t width, const size_t height) : World(MapGenerator::generateMap(width, height)) {}
+World::World(const size_t width, const size_t height) : World(LevelGenerator::generateLvl(width, height, 1, 1, 1)) {}
 
-World::World(GeneratedLevel level) : map_(std::move(level.m)), player_(level.startPlayerX, level.startPlayerY)
+World::World(GeneratedLevel level) :
+    map_(std::move(level.m)), player_(level.startPlayerX, level.startPlayerY), monsters_(std::move(level.monsters))
 {
-    size_t goblins = 3;
-    size_t skeletons = 2;
-    for (size_t i = 0; i < 100; ++i)
-    {
-        const auto x = std::rand() % 179 + 1;
-        const auto y = std::rand() % 59 + 1;
-        if (!isOccupied(x, y) && goblins > 0 && map_.isWalkable(x, y))
-        {
-            addMonster(x, y, Goblin);
-            goblins--;
-            continue;
-        }
-        if (!isOccupied(x, y) && skeletons > 0 && map_.isWalkable(x, y))
-        {
-            addMonster(x, y, Skeleton);
-            skeletons--;
-            continue;
-        }
-        if (skeletons == 0 && goblins == 0)
-        {
-            break;
-        }
-    }
 }
 
 Player& World::getPlayer() { return player_; }
 
-void World::movePlayerDown()
+void World::nextLevel()
 {
-    if (Player& p = getPlayer(); map_.isWalkable(p.getX(), p.getY() + 1) && !isOccupied(p.getX(), p.getY() + 1))
-    {
-        p.setY(p.getY() + 1);
-    }
+    level_++;
+    const int x = player_.getX();
+    const int y = player_.getY();
+    GeneratedLevel lvl = LevelGenerator::generateLvl(map_.getWidth(), map_.getHeight(), x, y, level_);
+    map_ = lvl.m;
+    monsters_ = std::move(lvl.monsters);
+    isPortalExist_ = false;
+    player_.setHealth(player_.getMaxHealth());
 }
 
-void World::movePlayerLeft()
+bool World::moveEntity(Entity& entity, const int newX, const int newY)
 {
-    if (Player& p = getPlayer(); map_.isWalkable(p.getX() - 1, p.getY()) && !isOccupied(p.getX() - 1, p.getY()))
+    bool isEntityPlayer = false;
+    if (&player_ == &entity)
     {
-        p.setX(p.getX() - 1);
+        isEntityPlayer = true;
     }
+    if (map_.isWalkable(newX, newY) && !isOccupied(newX, newY))
+    {
+        entity.setX(newX);
+        entity.setY(newY);
+        if (map_.getCell(newX, newY) == Map::CellType::portal && isEntityPlayer)
+        {
+            nextLevel();
+            return true;
+        }
+        if (map_.getCell(newX, newY) == Map::CellType::spike)
+        {
+            entity.takeDamage(5 + static_cast<size_t>(0.1 * static_cast<double>(level_)));
+        }
+        if (map_.getCell(newX, newY) == Map::CellType::lava)
+        {
+            entity.takeDamage(10 + static_cast<size_t>(0.1 * static_cast<double>(level_)));
+        }
+        // if (map_.getCell(newX, newY) == Map::CellType::water)
+        // {
+        //     //timer 20 sec, after that take damage
+        // }
+        return true;
+    }
+    return false;
 }
 
-void World::movePlayerRight()
-{
-    if (Player& p = getPlayer(); map_.isWalkable(p.getX() + 1, p.getY()) && !isOccupied(p.getX() + 1, p.getY()))
-    {
-        p.setX(p.getX() + 1);
-    }
-}
+void World::movePlayerDown() { moveEntity(player_, player_.getX(), player_.getY() + 1); }
 
-void World::movePlayerUp()
-{
-    if (Player& p = getPlayer(); map_.isWalkable(p.getX(), p.getY() - 1) && !isOccupied(p.getX(), p.getY() - 1))
-    {
-        p.setY(p.getY() - 1);
-    }
-}
+void World::movePlayerLeft() { moveEntity(player_, player_.getX() - 1, player_.getY()); }
+
+void World::movePlayerRight() { moveEntity(player_, player_.getX() + 1, player_.getY()); }
+
+void World::movePlayerUp() { moveEntity(player_, player_.getX(), player_.getY() - 1); }
 
 bool World::isOccupied(const int x, const int y) const
 {
@@ -77,7 +76,7 @@ bool World::isOccupied(const int x, const int y) const
     {
         return true;
     }
-    for (auto monster : monsters_)
+    for (auto& monster : monsters_)
     {
         if (monster.getX() == x && monster.getY() == y)
         {
@@ -138,6 +137,12 @@ void World::addScore(const MonsterType type)
     case Skeleton:
         score_ += 300;
         break;
+    case Giant:
+        score_ += 500;
+    case Blaze:
+        score_ += 700;
+    case Zombie:
+        score_ += 450;
     case MonsterTypeNone:
         score_ += 0;
         break;
@@ -158,8 +163,8 @@ void World::createPortal()
 
     for (size_t i = 0; i < 1000; ++i)
     {
-        const auto x = rand() % map_.getWidth()-1;
-        const auto y = rand() % map_.getHeight()-1;
+        const int x = static_cast<int>(rand() % (map_.getWidth() - 1));
+        const int y = static_cast<int>(rand() % (map_.getHeight() - 1));
         if (map_.getCell(x, y) == Map::CellType::floor && !isOccupied(x, y))
         {
             map_.setCell(x, y, Map::CellType::portal);
@@ -168,3 +173,5 @@ void World::createPortal()
         }
     }
 }
+
+size_t World::getLevel() const { return level_; }

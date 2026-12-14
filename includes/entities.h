@@ -11,6 +11,8 @@ public:
     void setAttack(size_t attack);
     [[nodiscard]] size_t getAttack() const;
     void setHealth(size_t health);
+    [[nodiscard]] size_t getMaxHealth() const;
+    void setMaxHealth(size_t health);
     void calcResistance();
     [[nodiscard]] size_t getResistance() const;
     [[nodiscard]] int getX() const;
@@ -27,6 +29,7 @@ public:
 
 private:
     bool dead_ = false;
+    size_t maxHealth_ = 100;
     size_t health_ = 100;
     size_t attack_range_ = 1;
     size_t armor_ = 0;
@@ -47,7 +50,10 @@ enum MonsterType
 {
     Goblin,
     Skeleton,
-    MonsterTypeNone
+    MonsterTypeNone,
+    Zombie,
+    Giant,
+    Blaze
 };
 
 class Monster : public Entity

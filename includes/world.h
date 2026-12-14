@@ -12,6 +12,7 @@ public:
     ~World() = default;
     explicit World(size_t width, size_t height);
 
+    bool moveEntity(Entity& entity, int newX, int newY);
     void movePlayerUp();
     void movePlayerDown();
     void movePlayerLeft();
@@ -23,6 +24,7 @@ public:
     [[nodiscard]] const std::vector<Monster>& getMonsters() const;
     void addMonster(int x, int y, MonsterType type);
     void monstersAttack();
+    void nextLevel();
 
     [[nodiscard]] Player& getPlayer();
     [[nodiscard]] size_t getWidth() const;
@@ -34,8 +36,9 @@ public:
 
     void addScore(MonsterType type);
     void addKillCount();
-
+    [[nodiscard]] size_t getLevel() const;
     void createPortal();
+    void deletePortal();
 private:
     explicit World(GeneratedLevel level);
     std::vector<Monster> monsters_;

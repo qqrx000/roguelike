@@ -14,6 +14,7 @@ add_executable(rogalic
         src/map.cpp
         src/map_generator.cpp
         src/systems.cpp
+        src/level_generator.cpp
       )
 
 target_link_libraries(rogalic

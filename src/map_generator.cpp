@@ -1,8 +1,8 @@
 #include "../includes/map_generator.h"
 
-GeneratedLevel MapGenerator::generateMap(const size_t width, const size_t height)
+GeneratedLevel MapGenerator::generateMap(const size_t width, const size_t height, const int player_x, const int player_y)
 {
-    GeneratedLevel level(width, height);
+    GeneratedLevel level(width, height, player_x, player_y);
     bool isPlayerStanding = false;
     for (size_t x = 0; x < width; ++x)
     {

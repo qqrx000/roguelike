@@ -228,6 +228,21 @@ void Renderer::printMonster(const int x, const int y, ftxui::Screen& screen, con
         cell.foreground_color = ftxui::Color::White;
         cell.bold = true;
         break;
+    case Giant:
+        cell.character = "G";
+        cell.foreground_color = ftxui::Color::Blue;
+        cell.bold = true;
+        break;
+    case Zombie:
+        cell.character = "Z";
+        cell.foreground_color = ftxui::Color::Green;
+        cell.bold = true;
+        break;
+    case Blaze:
+        cell.character = "B";
+        cell.foreground_color = ftxui::Color::Orange1;
+        cell.bold = true;
+        break;
     case MonsterTypeNone:
         break;
     }
