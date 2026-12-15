@@ -9,7 +9,7 @@ monsters can attack player
 
 after defeating monsters a portal to next level appears
 
-What i want to add extrimely soon:
+What i want to add extremely soon:
 Player upgrade system
 Monsters movement
 Attack and take damage animation
