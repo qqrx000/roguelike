@@ -1,6 +1,9 @@
 #include "../includes/map.h"
 
+#include <istream>
+#include <ostream>
 #include <stdexcept>
+#include <string>
 
 Map::Map(const size_t width, const size_t height) : mapWidth_(width), mapHeight_(height)
 {
@@ -47,3 +50,49 @@ bool Map::isWalkable(const size_t x, const size_t y) const
 
 size_t Map::getWidth() const { return mapWidth_; }
 size_t Map::getHeight() const { return mapHeight_; }
+
+std::ostream& operator<<(std::ostream& os, const Map& map)
+{
+    os << "Map_size: " << map.mapWidth_ << 'x' << map.mapHeight_ << '\n';
+    os << "Map:\n";
+    for (const auto& row : map.map_)
+    {
+        for (const auto cell : row)
+        {
+            os << static_cast<int>(cell) << ' ';
+        }
+        os << '\n';
+    }
+    return os;
+}
+
+std::istream& operator>>(std::istream& is, Map& map)
+{
+    std::size_t width;
+    std::size_t height;
+    char separator;
+
+    if (std::string label; !(is >> label) || label != "Map_size:" || !(is >> width >> separator >> height) || separator != 'x' ||
+        width == 0 || height == 0 || width > 1000 || height > 1000 || !(is >> label) || label != "Map:")
+    {
+        is.setstate(std::ios::failbit);
+        return is;
+    }
+
+    Map loaded(width, height);
+    for (std::size_t y = 0; y < height; ++y)
+    {
+        for (std::size_t x = 0; x < width; ++x)
+        {
+            int cell;
+            if (!(is >> cell) || cell < 0 || cell > static_cast<int>(Map::CellType::portal))
+            {
+                is.setstate(std::ios::failbit);
+                return is;
+            }
+            loaded.setCell(x, y, static_cast<Map::CellType>(cell));
+        }
+    }
+    map = std::move(loaded);
+    return is;
+}

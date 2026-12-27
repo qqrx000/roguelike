@@ -1,8 +1,9 @@
 #pragma once
-#include <stddef.h>
+#include <cstddef>
+#include <iosfwd>
 #include <vector>
-#include "../includes//map.h"
-#include "../includes//map_generator.h"
+#include "../includes/map.h"
+#include "../includes/map_generator.h"
 #include "entities.h"
 
 class World
@@ -12,40 +13,46 @@ public:
     ~World() = default;
     explicit World(size_t width, size_t height);
 
-    bool moveEntity(Entity& entity, int newX, int newY);
+    // Each of these is one game turn: the player acts, then the monsters answer.
+    // They do nothing once the player is dead.
     void movePlayerUp();
     void movePlayerDown();
     void movePlayerLeft();
     void movePlayerRight();
-    [[nodiscard]] bool isOccupied(int x, int y) const;
+    void playerAttack();
 
-    std::vector<Entity*> getMonstersEntities();
-    std::vector<Monster>& getMonsters();
-    [[nodiscard]] const std::vector<Monster>& getMonsters() const;
+    void restart();
     void addMonster(int x, int y, MonsterType type);
-    void monstersAttack();
-    void nextLevel();
 
-    [[nodiscard]] Player& getPlayer();
+    [[nodiscard]] bool isOccupied(int x, int y) const;
+    [[nodiscard]] const std::vector<Monster>& getMonsters() const;
+    [[nodiscard]] const Player& getPlayer() const;
     [[nodiscard]] size_t getWidth() const;
     [[nodiscard]] size_t getHeight() const;
     [[nodiscard]] const Map& getMap() const;
-
     [[nodiscard]] size_t getScore() const;
     [[nodiscard]] size_t getKillCount() const;
-
-    void addScore(MonsterType type);
-    void addKillCount();
     [[nodiscard]] size_t getLevel() const;
-    void createPortal();
-    void deletePortal();
+
+    friend std::ostream& operator<<(std::ostream& os, const World& world);
+    // On failure sets failbit and leaves the world unchanged.
+    friend std::istream& operator>>(std::istream& is, World& world);
+
 private:
     explicit World(GeneratedLevel level);
+
+    void movePlayer(int dx, int dy);
+    void monstersAttack();
+    void removeDeadMonsters();
+    void addScore(MonsterType type);
+    void createPortal();
+    void nextLevel();
+
+    Map map_;
+    Player player_;
     std::vector<Monster> monsters_;
     size_t score_ = 0;
     size_t kill_count_ = 0;
-    size_t level_ = 0;
-    Map map_;
-    Player player_;
+    size_t level_ = 1;
     bool isPortalExist_ = false;
 };

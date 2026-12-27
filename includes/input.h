@@ -1,6 +1,5 @@
 #pragma once
 #include <ftxui/component/component.hpp>
-#include <ftxui/component/event.hpp>
 class Input
 {
 public:
@@ -13,6 +12,9 @@ public:
         Exit,
         Pause,
         Attack,
+        Restart,
+        Save,
+        Load,
         Unknown
     };
     static Action getAction(const ftxui::Event& e);

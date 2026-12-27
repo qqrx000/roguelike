@@ -66,17 +66,14 @@
 
 #include "../includes/entities.h"
 
-Renderer::Renderer(const World& world) : width_(world.getWidth()), height_(world.getHeight()) {}
+Renderer::Renderer(const World& world) {}
 
 
-int Renderer::getWidth() const { return static_cast<int>(width_); }
-int Renderer::getHeight() const { return static_cast<int>(height_); }
-
-void Renderer::renderToScreen(World& world, ftxui::Screen& screen)
+void Renderer::renderToScreen(const World& world, ftxui::Screen& screen)
 {
     printMap(world, screen);
 
-    for (auto monster : world.getMonsters())
+    for (const auto& monster : world.getMonsters())
     {
         const int monster_x = monster.getX();
         const int monster_y = monster.getY();
@@ -93,9 +90,8 @@ void Renderer::renderToScreen(World& world, ftxui::Screen& screen)
 
 ftxui::Element Renderer::toElement(const ftxui::Screen& screen) const
 {
-    const int width = getWidth();
-    const int height = getHeight();
-
+    const int width = screen.dimx();
+    const int height = screen.dimy();
     ftxui::Elements rows;
     rows.reserve(static_cast<size_t>(height));
 
@@ -123,7 +119,7 @@ ftxui::Element Renderer::toElement(const ftxui::Screen& screen) const
     return ftxui::vbox(std::move(rows));
 }
 
-ftxui::Element Renderer::renderPanel(World& world)
+ftxui::Element Renderer::renderPanel(const World& world)
 {
     const auto& player = world.getPlayer();
     const size_t armor = player.getArmor();
@@ -131,24 +127,25 @@ ftxui::Element Renderer::renderPanel(World& world)
     const size_t health = player.getHealth();
     const size_t resistance = player.getResistance();
     const size_t attack_range = player.getAttackRange();
+    const size_t level = world.getLevel();
     const size_t kill_count = world.getKillCount();
     const size_t score = world.getScore();
-    return ftxui::vbox({ftxui::text("===== PLAYER =====") | ftxui::bold,
-                        ftxui::text("Health: " + std::to_string(health)),
-                        ftxui::text("Armor: " + std::to_string(armor)),
-                        ftxui::text("Resistance: " + std::to_string(resistance) + "%"),
-                        ftxui::text("Attack: " + std::to_string(attack)),
-                        ftxui::text("Attack range: " + std::to_string(attack_range)),
-                        ftxui::text("===== GAME SESSION =====") | ftxui::bold,
-                        ftxui::text("Kill count: " + std::to_string(kill_count)),
-                        ftxui::text("Score: " + std::to_string(score))}) |
+    return ftxui::vbox(
+               {ftxui::text("===== PLAYER =====") | ftxui::bold, ftxui::text("Health: " + std::to_string(health)),
+                ftxui::text("Armor: " + std::to_string(armor)),
+                ftxui::text("Resistance: " + std::to_string(resistance) + "%"),
+                ftxui::text("Attack: " + std::to_string(attack)),
+                ftxui::text("Attack range: " + std::to_string(attack_range)),
+                ftxui::text("===== GAME SESSION =====") | ftxui::bold, ftxui::text("Level: " + std::to_string(level)),
+                ftxui::text("Kill count: " + std::to_string(kill_count)),
+                ftxui::text("Score: " + std::to_string(score))}) |
         ftxui::border;
 }
 
-ftxui::Element Renderer::renderElement(World& world) const
+ftxui::Element Renderer::renderElement(const World& world) const
 {
-    const int x = getWidth();
-    const int y = getHeight();
+    const int x = static_cast<int>(world.getWidth());
+    const int y = static_cast<int>(world.getHeight());
 
     ftxui::Screen screen = ftxui::Screen::Create(ftxui::Dimension::Fixed(x), ftxui::Dimension::Fixed(y));
 

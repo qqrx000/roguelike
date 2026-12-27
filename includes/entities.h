@@ -1,10 +1,11 @@
 #pragma once
+#include <iosfwd>
 #include <stddef.h>
 
 class Entity
 {
 public:
-    Entity();
+    Entity() = default;
     Entity(int x, int y);
 
     void takeDamage(size_t damage);
@@ -37,6 +38,8 @@ private:
     size_t attack_ = 5;
     int position_x_;
     int position_y_;
+    friend std::ostream& operator<<(std::ostream& os, const Entity& entity);
+    friend std::istream& operator>>(std::istream& is, Entity& entity);
 };
 
 class Player : public Entity
@@ -64,6 +67,8 @@ public:
     [[nodiscard]] MonsterType getType() const;
 private:
     MonsterType type_;
+    friend std::ostream& operator<<(std::ostream& os, const Monster& monster);
+    friend std::istream& operator>>(std::istream& is, Monster& monster);
 };
 
 class Boss : public Entity

@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <cstddef>
+#include <iosfwd>
 
 class Map
 {
@@ -27,4 +28,7 @@ private:
     size_t mapWidth_;
     size_t mapHeight_;
     std::vector<std::vector<CellType>> map_;
+
+    friend std::ostream& operator<<(std::ostream& os, const Map& map);
+    friend std::istream& operator>>(std::istream& is, Map& map);
 };
